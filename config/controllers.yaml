@@ -16,26 +16,26 @@ controller:
 
     #true 参考系在全局 odom（发布x线速度为0.2时 沿着x轴运动）
     #false 参考系为底盘base_link(发布x线速度为0.2时 若车头不在x轴上 那么就不会在x轴上运动)
-    cmd_vel_in_world: true
+    cmd_vel_in_world: false
 
     # 全局模式朝向纠偏 PID（锁定车头朝向，抑制漂移）。
-    pid_follow: { p: 3, i: 0.0, d: 0.0, i_clamp: 1.0, antiwindup: false }
+    pid_follow: { p: 0, i: 0.0, d: 0.0, i_clamp: 1.0, antiwindup: false }
 
     # 每个轮子一段。target_velocity 仅在从未收到 /cmd_vel 时作为初值。
     wheels:
       left_front:
         joint: left_front_wheel_joint
-        pid: { p: 0.5, i: 0.1, d: 0.0, i_clamp: 2.0, antiwindup: true }
+        pid: { p: 0.0, i: 0.0, d: 0.0, i_clamp: 2.0, antiwindup: true }
       right_front:
         joint: right_front_wheel_joint
-        pid: { p: 0.5, i: 0.1, d: 0.0, i_clamp: 2.0, antiwindup: true }
+        pid: { p: 0.0, i: 0.0, d: 0.0, i_clamp: 2.0, antiwindup: true }
       left_back:
         joint: left_back_wheel_joint
-        pid: { p: 0.5, i: 0.1, d: 0.0, i_clamp: 2.0, antiwindup: true }
+        pid: { p: 0.0, i: 0.0, d: 0.0, i_clamp: 2.0, antiwindup: true }
       right_back:
         joint: right_back_wheel_joint
-        pid: { p: 0.5, i: 0.1, d: 0.0, i_clamp: 2.0, antiwindup: true }
+        pid: { p: 0.0, i: 0.0, d: 0.0, i_clamp: 2.0, antiwindup: true }
 
   joint_state_controller:
     type: joint_state_controller/JointStateController
-    publish_rate: 300
+    publish_rate: 50

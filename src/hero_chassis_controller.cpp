@@ -69,7 +69,7 @@ void HeroChassisController::computeChassisVelocity(double& vx, double& vy, doubl
   const double k = 0.5 * (wheel_base_ + wheel_track_);
   const double r = wheel_radius_;
 
-  // 必须是实际转速，不能是 target_velocity：PID 有稳态误差，
+  // 必须是实际转速，不能是 target_velocity
   const double w_lf = left_front_.joint.getVelocity();
   const double w_rf = right_front_.joint.getVelocity();
   const double w_lb = left_back_.joint.getVelocity();

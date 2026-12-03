@@ -4,6 +4,25 @@ RoboMaster 英雄机器人麦克纳姆轮底盘的控制器，按 `ros_control` 
 `pluginlib` 注册为 `controller_interface::ControllerBase`，只依赖 `EffortJointInterface`。
 本包由 `gdut-dynamic-x/rm_template` 改造而来。
 
+## 包的架构与依赖
+### 分层
+
+| 分层 | 职责（一句话） | 关键类型 | 依赖 |
+| ---- | -------------- | -------- | ---- |
+| **接口层** | 取 4 个关节句柄，读状态、写力矩 | `EffortJointInterface` / `JointHandle` | `controller_interface`、`hardware_interface` |
+| **解算层** | 底盘速度 ↔ 四轮转速| `setWheelTargets()` / `computeChassisVelocity()` | 无（只处理 `double`） |
+| **闭环层** | 每轮一个 PID，把转速误差变成力矩 | `struct Wheel` + `control_toolbox::Pid` | `control_toolbox` |
+| **估计层** | 由实际轮速积分位姿，发 `/odom` 与 TF | `OdometryPublisher` | `nav_msgs`、`tf` |
+
+设计依据：只有接口层碰硬件（持有 JointHandle）；解算、闭环、估计三层只处理 double 数值，不持有任何句柄。
+
+### 数据流
+
+1. `cmdVelCallback()` 收 `/cmd_vel`；
+2. `update()` 里逆运动学把底盘速度解成四轮目标转速；
+3. 4 个 PID 各自算力矩，`setCommand()` 经接口层写出；
+4. 同一拍读回**实际**轮速，正运动学 + 积分得到位姿，发 `/odom` 与 `odom → base_link`。
+
 ## 实现
 
 每个轮子一个独立的 `control_toolbox::Pid` 做速度环：误差 = 目标转速 − 实测转速，
@@ -41,7 +60,7 @@ RoboMaster 英雄机器人麦克纳姆轮底盘的控制器，按 `ros_control` 
 以 `nav_msgs/Odometry` 发布到 `/odom`，`frame_id = "odom"`、
   `child_frame_id = "base_link"`，`pose` 填 odom 系位姿、`twist` 填 base_link 系速度
 
-用 `tf2_ros::TransformBroadcaster` 广播 `odom → base_link` 坐标变换
+用 tf::TransformBroadcaster（tf1）广播 odom → base_link 坐标变换
 
 ### 测试
 
@@ -58,7 +77,7 @@ RoboMaster 英雄机器人麦克纳姆轮底盘的控制器，按 `ros_control` 
 
 ## 构建
 ```bash
-cd ~/caktin_ws/src
+cd ~/catkin_ws/src
 git clone https://github.com/jerryfandeng/hero_chassis_controller.git
 source /opt/ros/noetic/setup.bash
 cd .. && catkin build hero_chassis_controller

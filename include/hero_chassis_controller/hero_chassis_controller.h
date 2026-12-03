@@ -10,7 +10,6 @@
 #include <geometry_msgs/Twist.h>
 #include <hardware_interface/joint_command_interface.h>
 #include <ros/ros.h>
-
 #include <string>
 
 #include "hero_chassis_controller/odometry_publisher.h"
